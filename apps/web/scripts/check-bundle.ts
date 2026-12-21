@@ -18,6 +18,12 @@ const FORBIDDEN: readonly { pattern: RegExp; meaning: string }[] = [
       "the address of Riot's API: the Riot client (packages/riot-client) is in the bundle",
   },
   {
+    // Written as two parts so that this file does not match itself.
+    pattern: new RegExp('data:' + 'image/'),
+    meaning:
+      "an image written into the code as a data: address, which the site's Content-Security-Policy refuses (img-src): see assetsInlineLimit in vite.config.ts",
+  },
+  {
     pattern: /X-Riot-Token/i,
     meaning:
       'the header that carries the Riot API key: the Riot client is in the bundle',
@@ -47,9 +53,7 @@ for (const file of files) {
 }
 
 if (problems > 0) {
-  console.error(
-    'The build must not be served: it holds what only the server may know.',
-  );
+  console.error('The build must not be served: see what is reported above.');
   process.exitCode = 1;
 } else {
   console.log(
